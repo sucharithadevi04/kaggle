@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="View the latest Google Cloud BigQuery Release Notes, filter by category, search updates, and share them directly on X (Twitter).">
+    <title>BigQuery Release Notes Hub</title>
+    <!-- Favicon (using SVG data uri) -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%252306b6d4' d='M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z'/%3E%3C/svg%3E">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Dashboard Header -->
+        <header>
+            <div class="brand">
+                <div class="brand-icon" id="brandIcon">
+                    <!-- Custom SVG representing BigQuery Data Cloud -->
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M19.35 10.04C18.67 6.59 15.64 4 12 4 9.11 4 6.6 5.64 5.35 8.04 2.34 8.36 0 10.91 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM19 18H6c-2.21 0-4-1.79-4-4 0-2.05 1.53-3.76 3.56-3.97l1.07-.11.5-.95C8.08 7.14 9.94 6 12 6c2.62 0 4.88 1.86 5.39 4.43l.3 1.5 1.53.11c1.56.1 2.78 1.41 2.78 2.96 0 1.65-1.35 3-3 3z"/>
+                        <path d="M9 12h6v2H9zm0 3h6v2H9z" fill="rgba(255,255,255,0.7)"/>
+                    </svg>
+                </div>
+                <div class="brand-info">
+                    <h1>BigQuery Release Notes</h1>
+                    <p>Track updates and share them on X (Twitter)</p>
+                </div>
+            </div>
+            
+            <div class="header-actions">
+                <div class="status-info">
+                    <span class="status-badge" id="statusBadge">Checking feed...</span>
+                    <p class="status-text" id="lastUpdatedText">Last updated: --</p>
+                </div>
+                <button class="refresh-btn" id="refreshBtn" title="Refresh BigQuery feed">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+                    </svg>
+                    <span>Refresh</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Workspace Grid -->
+        <main class="main-grid">
+            <!-- Left Side: Controls & Release Cards -->
+            <section class="feed-section" aria-label="BigQuery Releases Feed">
+                <!-- Search & Filters Container -->
+                <div class="controls-bar">
+                    <div class="search-wrapper">
+                        <!-- Search Icon -->
+                        <svg class="search-icon" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                        </svg>
+                        <input type="text" 
+                               id="searchInput" 
+                               class="search-input" 
+                               placeholder="Search release notes by keywords, dates or category..."
+                               aria-label="Search release notes">
+                    </div>
+                    
+                    <div class="filter-pills" id="filterPills" role="tablist" aria-label="Filter updates by category">
+                        <button class="filter-pill active" data-filter="All" role="tab" aria-selected="true">All Updates</button>
+                        <button class="filter-pill" data-filter="Feature" role="tab" aria-selected="false">Features</button>
+                        <button class="filter-pill" data-filter="Change" role="tab" aria-selected="false">Changes</button>
+                        <button class="filter-pill" data-filter="Deprecation" role="tab" aria-selected="false">Deprecations</button>
+                        <button class="filter-pill" data-filter="Update" role="tab" aria-selected="false">Other Info</button>
+                    </div>
+                </div>
+
+                <!-- Feed list container -->
+                <div class="feed-list" id="feedList" aria-live="polite">
+                    <!-- Populated dynamically via JS -->
+                </div>
+            </section>
+
+            <!-- Right Side: Tweet Composer (Sticky) -->
+            <section class="composer-section" id="composerSection" aria-label="X / Twitter Post Composer">
+                <!-- Composer details populated dynamically by JS -->
+            </section>
+        </main>
+    </div>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toastContainer" aria-live="assertive"></div>
+
+    <!-- Frontend logic script -->
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
